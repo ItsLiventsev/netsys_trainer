@@ -14,6 +14,10 @@
  * оболочку и отчёт, квест — только core и иконки, а его CSS свой.
  * Правим общий код только в shared/ — иначе `npm test` упадёт.
  *
+ * После раскладки build.js пересчитывает версии `?v=` у стилей и скриптов
+ * (tools/version-assets.js): ссылка на статику всегда несёт хэш содержимого,
+ * поэтому браузер не может применить старый CSS к новому HTML.
+ *
  *   node tools/build.js            пересобрать (перезаписать копии)
  *   node tools/build.js --check    только проверить, что копии актуальны
  */
@@ -82,6 +86,9 @@ function build() {
       console.log('  обновлён simulators/' + lab + '/' + item.to);
     });
   });
+  // Хэши в ссылках зависят от содержимого, поэтому считаются после раскладки.
+  require('./version-assets').build();
+
   console.log(
     changed
       ? '✓ собрано: обновлено файлов — ' + changed
@@ -109,6 +116,7 @@ function check() {
     process.exit(1);
   }
   console.log('✓ самодостаточность: копии общих файлов внутри лабораторий актуальны');
+  require('./version-assets').check();
 }
 
 module.exports = { LABS, vendoredFor };

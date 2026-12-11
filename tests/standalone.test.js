@@ -84,7 +84,8 @@ function checkLab(lab) {
   /* 1–2. Только локальные ссылки, и все они ведут внутрь папки */
   const refs = [];
   html.replace(/(?:src|href)="([^"]+)"/g, (_, ref) => {
-    refs.push(ref);
+    // ?v=<хэш> — версия статики, а не часть пути: файл ищем без неё.
+    refs.push(ref.replace(/\?v=[^"#]*$/, ''));
     return _;
   });
   assert.ok(refs.length >= (lab.minRefs || 11), lab.id + ': страница должна подключать свои файлы');

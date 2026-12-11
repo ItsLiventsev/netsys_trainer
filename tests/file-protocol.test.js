@@ -76,9 +76,13 @@ async function checkLab(lab) {
 
   /* Стили подключились из папки, а не «пропали» */
   assert.ok(doc.styleSheets.length >= lab.minSheets, lab.id + ': подключилось стилей — ' + doc.styleSheets.length);
-  const cssHrefs = Array.from(doc.querySelectorAll('link[rel="stylesheet"]')).map((l) => l.getAttribute('href'));
+  // Адреса со ?v=<хэш>: сам файл на диске лежит без версии.
+  const stripV = (href) => String(href).replace(/\?v=[^#]*$/, '');
+  const cssHrefs = Array.from(doc.querySelectorAll('link[rel="stylesheet"]')).map((l) =>
+    stripV(l.getAttribute('href'))
+  );
   cssHrefs.forEach((href) => {
-    const sheet = Array.from(doc.styleSheets).find((s) => (s.href || '').endsWith(href));
+    const sheet = Array.from(doc.styleSheets).find((s) => stripV(s.href || '').endsWith(href));
     assert.ok(sheet, lab.id + ': таблица стилей не загрузилась по file:// — ' + href);
     // Слой токенов состоит только из @font-face и :root — правил в нём меньше,
     // чем в компонентах, но он не должен быть пустым: кириллица набирается

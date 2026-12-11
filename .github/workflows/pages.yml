@@ -57,6 +57,34 @@ jobs:
 
       - uses: actions/configure-pages@v6
 
+      # Версии ?v=<хэш> пересчитываются на чистой копии репозитория: артефакт
+      # не может содержать адреса, которые указывают на другое содержимое.
+      - name: Пересчитать версии статики
+        run: node tools/version-assets.js
+
+      # GitHub Pages отдаёт файлы через CDN с задержкой обновления. Если файл
+      # не изменился с прошлой публикации, возвращаем ему тот же timestamp:
+      # неизменный контент не должен ждать инвалидации кэша по кругу.
+      - name: Сохранить mtime неизменных файлов
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Прошлый артефакт недоступен, поэтому опираемся на git: файл, не
+          # изменённый в этом пуш-диапазоне, получает время коммита, а не
+          # время сборки.
+          if git rev-parse HEAD~1 >/dev/null 2>&1; then
+            git diff --name-only HEAD~1 HEAD > /tmp/changed.txt
+          else
+            git ls-files > /dev/null && : > /tmp/changed.txt
+          fi
+          echo "Изменено файлов: $(wc -l < /tmp/changed.txt)"
+          while IFS= read -r file; do
+            [ -f "$file" ] || continue
+            if ! grep -qxF "$file" /tmp/changed.txt; then
+              touch -d "$(git log -1 --format=%cI -- "$file")" "$file"
+            fi
+          done < <(git ls-files)
+
       - uses: actions/upload-pages-artifact@v5
         with:
           path: .
