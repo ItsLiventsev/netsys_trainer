@@ -80,10 +80,11 @@ async function checkLab(lab) {
   cssHrefs.forEach((href) => {
     const sheet = Array.from(doc.styleSheets).find((s) => (s.href || '').endsWith(href));
     assert.ok(sheet, lab.id + ': таблица стилей не загрузилась по file:// — ' + href);
-    assert.ok(
-      sheet.cssRules.length >= (lab.minRules || 10),
-      lab.id + ': пустая таблица стилей — ' + href
-    );
+    // Слой токенов состоит только из @font-face и :root — правил в нём меньше,
+    // чем в компонентах, но он не должен быть пустым: кириллица набирается
+    // Golos Text из папки лаборатории, а не системным шрифтом.
+    const min = /(^|\/)tokens\.css$/.test(href) ? 5 : lab.minRules || 10;
+    assert.ok(sheet.cssRules.length >= min, lab.id + ': пустая таблица стилей — ' + href);
   });
 
   /* Скрипты исполнились: интерфейс собран */

@@ -8,7 +8,8 @@
  *   2. все локальные src/href существуют внутри папки лаборатории;
  *   3. ни один файл лаборатории не ссылается на shared/ или ../../;
  *   4. копии общих файлов совпадают с shared/ (нет «дрейфа» версий);
- *   5. в папке лежат favicon, шрифты и весь набор стилей/скриптов страницы;
+ *   5. в папке лежат favicon, шрифты Golos Text / JetBrains Mono и весь набор
+ *      стилей/скриптов страницы;
  *   6. нет внешних запросов (требование изоляции МЭШ).
  */
 'use strict';
@@ -26,7 +27,7 @@ const SHELL_JS = CORE_JS.concat([
   ['shared/js/shell.js', 'js/vendor/shell.js'],
   ['shared/js/report.js', 'js/vendor/report.js']
 ]);
-const CLASSIC_CSS = ['css/base.css', 'css/components.css', 'css/report.css', 'css/sim.css'];
+const CLASSIC_CSS = ['css/tokens.css', 'css/base.css', 'css/components.css', 'css/report.css', 'css/sim.css'];
 
 const LABS = [
   {
@@ -34,7 +35,7 @@ const LABS = [
     css: CLASSIC_CSS,
     js: ['js/vendor/core.js', 'js/vendor/icons.js', 'js/vendor/shell.js', 'js/vendor/report.js'],
     vendored: SHELL_JS,
-    font: false,
+    font: 'fonts/golos-text-cyrillic-wght-normal.woff2',
     minFiles: 14
   },
   {
@@ -42,7 +43,7 @@ const LABS = [
     css: CLASSIC_CSS,
     js: ['js/vendor/core.js', 'js/vendor/icons.js', 'js/vendor/shell.js', 'js/vendor/report.js'],
     vendored: SHELL_JS,
-    font: false,
+    font: 'fonts/golos-text-cyrillic-wght-normal.woff2',
     minFiles: 14
   },
   {

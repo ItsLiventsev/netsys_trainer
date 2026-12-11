@@ -7,6 +7,7 @@
  *
  *   shared/css/<name>.css  →  simulators/<id>/css/<name>.css
  *   shared/js/<name>.js    →  simulators/<id>/js/vendor/<name>.js
+ *   shared/fonts/*.woff2   →  simulators/<id>/fonts/*.woff2
  *   favicon.svg            →  simulators/<id>/favicon.svg
  *
  * Состав копий у лабораторий разный: классические тренажёры используют
@@ -25,12 +26,20 @@ const ROOT = path.resolve(__dirname, '..');
 
 /** Состав лабораторий: какие общие файлы копируются внутрь. */
 const LABS = {
-  'twisted-pair': { css: ['base', 'components', 'report'], js: ['core', 'icons', 'shell', 'report'] },
-  'network-socket': { css: ['base', 'components', 'report'], js: ['core', 'icons', 'shell', 'report'] },
+  'twisted-pair': { css: ['tokens', 'base', 'components', 'report'], js: ['core', 'icons', 'shell', 'report'] },
+  'network-socket': { css: ['tokens', 'base', 'components', 'report'], js: ['core', 'icons', 'shell', 'report'] },
   // у квестов свой стиль и своя иконка: копируются только общие скрипты
   'socket-quest': { css: [], js: ['core', 'icons'], favicon: false },
   'patch-panel': { css: [], js: ['core', 'icons'], favicon: false }
 };
+
+/** Файлы шрифтов, которые копируются вместе с tokens.css. Лицензии OFL лежат в shared/fonts. */
+const FONTS = [
+  'golos-text-cyrillic-wght-normal.woff2',
+  'golos-text-latin-wght-normal.woff2',
+  'jetbrains-mono-cyrillic-wght-normal.woff2',
+  'jetbrains-mono-latin-wght-normal.woff2'
+];
 
 const BANNER = (from) =>
   '/* Сгенерировано из ' + from + ' скриптом tools/build.js — не редактируйте вручную. */\n';
@@ -42,6 +51,11 @@ function vendoredFor(lab) {
   const items = cfg.css.map((name) => ({ from: 'shared/css/' + name + '.css', to: 'css/' + name + '.css' }));
   const js = cfg.js.map((name) => ({ from: 'shared/js/' + name + '.js', to: 'js/vendor/' + name + '.js' }));
   const out = items.concat(js);
+  // Шрифты уезжают вместе со слоем токенов: без них @font-face в css/tokens.css
+  // не найдёт файл, и тренажёр потеряет Golos Text / JetBrains Mono.
+  if (cfg.css.includes('tokens')) {
+    FONTS.forEach((name) => out.push({ from: 'shared/fonts/' + name, to: 'fonts/' + name }));
+  }
   if (cfg.favicon !== false) out.push({ from: 'favicon.svg', to: 'favicon.svg' });
   return out;
 }
@@ -49,7 +63,7 @@ function vendoredFor(lab) {
 /** Содержимое копии: баннер + исходник (для SVG баннер не нужен). */
 function expected(from) {
   const body = fs.readFileSync(path.join(ROOT, from), 'utf8');
-  return from.endsWith('.svg') ? body : BANNER(from) + body;
+  return from.endsWith('.svg') || from.endsWith('.woff2') ? body : BANNER(from) + body;
 }
 
 const target = (lab, to) => path.join(ROOT, 'simulators', lab, to);
