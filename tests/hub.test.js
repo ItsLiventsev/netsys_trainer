@@ -8,7 +8,9 @@
  *   2. страница подключает слой токенов и шрифты Golos Text / JetBrains Mono
  *      из своей папки, без CDN;
  *   3. карточки ведут на существующие тренажёры и материалы, а не в пустоту;
- *   4. витрина не тянет внешние стили, скрипты и картинки.
+ *   4. витрина не тянет внешние стили, скрипты и картинки;
+ *   5. ссылки на стили и скрипты несут ?v= с хэшем содержимого — иначе браузер
+ *      десять минут держит старый CSS и применяет его к новому HTML.
  */
 'use strict';
 
@@ -64,7 +66,7 @@ function run() {
 
   /* 2. Слой токенов и локальные шрифты */
   ['shared/css/tokens.css', 'shared/css/base.css', 'shared/css/hub.css'].forEach((css) => {
-    assert.ok(html.includes('href="' + css + '"'), 'не подключён ' + css);
+    assert.ok(html.includes('href="' + css + '?v='), 'не подключён ' + css + ' (с версией ?v=)');
   });
   const tokens = read('shared/css/tokens.css');
   ['golos-text-cyrillic-wght-normal.woff2', 'golos-text-latin-wght-normal.woff2',
@@ -88,7 +90,24 @@ function run() {
     assert.ok(html.includes('id="' + id + '"'), 'нет якоря #' + id);
   });
 
-  /* 4. Никаких внешних запросов за статикой */
+  /* 4. Версии статики: свежий HTML не может получить старый CSS из кэша */
+  const versioned = [...html.matchAll(/(?:href|src)="([^"]+?\.(?:css|js))(\?v=([^"]+))?"/g)];
+  assert.ok(versioned.length >= 3, 'в витрине не найдены ссылки на свои стили');
+  versioned.forEach(([, ref, , v]) => {
+    assert.ok(v, 'ссылка без ?v= закэшируется на 10 минут: ' + ref);
+  });
+  // Тот же контракт у страниц лабораторий
+  const { PAGES } = require('../tools/version-assets');
+  PAGES.forEach((page) => {
+    const body = read(page);
+    assert.strictEqual(
+      /(?:href|src)="(?!https?:|\/\/)[^"]+?\.(?:css|js)"/.test(body),
+      false,
+      page + ': есть ссылка на статику без ?v='
+    );
+  });
+
+  /* 5. Никаких внешних запросов за статикой */
   assert.strictEqual(
     /(src|href)\s*=\s*["']\/\//i.test(html) || /<(script|link)[^>]+https?:\/\//i.test(html.replace(/<a [^>]*>/g, '')),
     false,
