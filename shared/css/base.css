@@ -1,51 +1,14 @@
 /* ==========================================================================
-   netsys_trainer — Обжим витой пары
-   base.css — сброс, токены дизайна, типографика, утилиты
-   Без внешних зависимостей: только системные шрифты и локальная графика.
+   base.css — сброс, типографика, утилиты.
+   Токены приходят из tokens.css (подключается раньше). Тот же язык, что у
+   itsliventsev.github.io и netsys_drive: бумажная подложка, глиняный акцент,
+   Golos Text, JetBrains Mono. Без внешних зависимостей и системных шрифтов
+   в основном наборе.
    ========================================================================== */
 
-/* ---------- Токены -------------------------------------------------------- */
+/* Цвета жил витой пары: это не оформление, а данные — стандарт T568B.
+   Поэтому они объявлены отдельно от смысловых токенов и не меняются темой. */
 :root {
-  color-scheme: light;
-
-  /* Поверхности */
-  --bg: #f8f9fa;
-  --bg-grid: rgba(148, 163, 184, 0.16);
-  --surface: #ffffff;
-  --surface-2: #f1f5f9;
-  --surface-3: #e9eef5;
-
-  /* Текст */
-  --ink: #1f2937;
-  --ink-2: #4b5563;
-  --ink-3: #6b7280;
-  --ink-4: #94a3b8;
-
-  /* Линии */
-  --line: #e5e7eb;
-  --line-2: #d7dee8;
-
-  /* Акценты */
-  --blue: #3b82f6;
-  --blue-600: #2563eb;
-  --blue-700: #1d4ed8;
-  --blue-50: #eff6ff;
-  --blue-100: #dbeafe;
-
-  --green: #16a34a;
-  --green-600: #15803d;
-  --green-50: #f0fdf4;
-  --green-100: #dcfce7;
-
-  --amber: #d97706;
-  --amber-50: #fffbeb;
-  --amber-100: #fef3c7;
-
-  --red: #dc2626;
-  --red-50: #fef2f2;
-  --red-100: #fee2e2;
-
-  /* Цвета жил витой пары */
   --w-orange: #f97316;
   --w-green: #16a34a;
   --w-blue: #2563eb;
@@ -55,28 +18,6 @@
   --jacket-2: #155e75;
   --gold: #d4a017;
   --gold-2: #b45309;
-
-  /* Геометрия */
-  --r-xl: 18px;
-  --r-lg: 14px;
-  --r-md: 10px;
-  --r-sm: 8px;
-  --r-pill: 999px;
-
-  /* Тени */
-  --sh-1: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.06);
-  --sh-2: 0 8px 24px -14px rgba(15, 23, 42, 0.28), 0 2px 6px rgba(15, 23, 42, 0.05);
-  --sh-3: 0 22px 48px -24px rgba(15, 23, 42, 0.35);
-  --ring: 0 0 0 3px rgba(59, 130, 246, 0.32);
-
-  /* Типографика */
-  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
-
-  /* Анимации */
-  --t-fast: 140ms cubic-bezier(0.2, 0.7, 0.3, 1);
-  --t: 220ms cubic-bezier(0.2, 0.7, 0.3, 1);
-  --t-slow: 340ms cubic-bezier(0.2, 0.7, 0.3, 1);
 }
 
 /* ---------- Сброс --------------------------------------------------------- */
@@ -94,23 +35,19 @@
 html {
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--u-masthead) + var(--u-s4));
+  background: var(--u-paper);
 }
 
 body {
   margin: 0;
   min-height: 100vh;
-  background-color: var(--bg);
-  background-image:
-    radial-gradient(circle at 12% -8%, rgba(59, 130, 246, 0.1), transparent 46%),
-    radial-gradient(circle at 92% 2%, rgba(14, 116, 144, 0.09), transparent 42%),
-    linear-gradient(var(--bg-grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 34px 34px, 34px 34px;
-  background-attachment: fixed;
-  color: var(--ink);
-  font-family: var(--font);
-  font-size: 15px;
-  line-height: 1.5;
+  background: var(--u-paper);
+  color: var(--u-ink);
+  font-family: var(--u-font-ui);
+  font-size: var(--u-fs-base);
+  line-height: var(--u-lh-ui);
+  letter-spacing: var(--u-ls-ui);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -119,10 +56,25 @@ h1,
 h2,
 h3,
 h4,
+h5,
+h6 {
+  margin: 0;
+  font-family: var(--u-font-display);
+  font-weight: 700;
+  line-height: var(--u-lh-snug);
+  letter-spacing: var(--u-ls-display);
+  text-wrap: balance;
+  color: var(--u-ink);
+}
+
 p,
 ul,
 ol,
-figure {
+dl,
+dd,
+dt,
+figure,
+blockquote {
   margin: 0;
 }
 
@@ -135,33 +87,35 @@ li + li {
   margin-top: 0.3em;
 }
 
+ul li::marker {
+  color: var(--u-accent);
+}
+
 h1 {
-  font-size: 1.55rem;
-  line-height: 1.2;
-  font-weight: 700;
-  letter-spacing: -0.015em;
+  font-size: var(--u-fs-xl);
 }
 
 h2 {
-  font-size: 1.15rem;
-  line-height: 1.28;
-  font-weight: 650;
-  letter-spacing: -0.01em;
+  font-size: var(--u-fs-lg);
 }
 
 h3 {
-  font-size: 0.98rem;
-  font-weight: 650;
+  font-size: var(--u-fs-md);
 }
 
 b,
 strong {
-  font-weight: 650;
+  font-weight: 600;
 }
 
 a {
-  color: var(--blue-600);
-  text-underline-offset: 2px;
+  color: var(--u-accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  color: var(--u-accent-hover);
 }
 
 button,
@@ -172,19 +126,42 @@ textarea {
   color: inherit;
 }
 
-svg {
-  display: block;
+button {
+  cursor: pointer;
+}
+
+img,
+svg,
+video {
   max-width: 100%;
 }
 
+svg {
+  display: block;
+  flex: 0 0 auto;
+}
+
+code,
+kbd,
+samp,
+pre {
+  font-family: var(--u-font-mono);
+  font-size: 0.92em;
+}
+
+p {
+  text-wrap: pretty;
+}
+
 :focus-visible {
-  outline: 2px solid var(--blue-600);
+  outline: 2px solid var(--u-accent);
   outline-offset: 2px;
-  border-radius: 4px;
+  border-radius: var(--u-r-xs);
 }
 
 ::selection {
-  background: var(--blue-100);
+  background: var(--u-accent-soft);
+  color: var(--u-ink);
 }
 
 /* ---------- Утилиты ------------------------------------------------------- */
@@ -202,17 +179,18 @@ svg {
 }
 
 .skip-link {
-  position: absolute;
+  position: fixed;
   left: 12px;
   top: -60px;
   z-index: 200;
   padding: 10px 16px;
-  border-radius: var(--r-sm);
-  background: var(--blue-600);
-  color: #fff;
+  border-radius: var(--u-r-pill);
+  background: var(--u-inverse);
+  color: var(--u-inverse-ink);
+  font-size: var(--u-fs-sm);
   font-weight: 600;
   text-decoration: none;
-  transition: top var(--t);
+  transition: top var(--u-dur-2) var(--u-ease);
 }
 
 .skip-link:focus {
@@ -220,12 +198,12 @@ svg {
 }
 
 .mono {
-  font-family: var(--mono);
+  font-family: var(--u-font-mono);
   font-variant-numeric: tabular-nums;
 }
 
 .muted {
-  color: var(--ink-3);
+  color: var(--u-muted);
 }
 
 .nowrap {
@@ -234,6 +212,15 @@ svg {
 
 .hidden {
   display: none !important;
+}
+
+/* Машинная метка над блоком: «шаг 03», «раздел 4» — строчными, с трекингом */
+.kicker {
+  font-family: var(--u-font-mono);
+  font-size: var(--u-fs-2xs);
+  letter-spacing: var(--u-ls-mono);
+  text-transform: uppercase;
+  color: var(--u-faint);
 }
 
 /* ---------- Плавность / prefers-reduced-motion ---------------------------- */
